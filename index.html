@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Unwitnessed</title>
-<meta name="claude:search" content="A 3D stealth game in three.js. Giant red eyes sweep searchlights across an abyss; wherever they are not looking, the player can walk on empty air, and in the light physics returns and she falls. Six levels of moving shadows, stone islands and a blink power, in red, black and white. Also: light and shadow puzzle, platformer, philosophy of magic and evidence.">
+<meta name="claude:search" content="A 3D stealth game in three.js. Giant red eyes sweep searchlights across an abyss; wherever they are not looking, the player can walk on empty air, and in the light physics returns and she falls. Twelve levels of moving shadows, drifting stones, sleeping and hunting eyes, and a blink power, in red, black and white. Also: light and shadow puzzle, platformer, philosophy of magic and evidence.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Big+Shoulders+Display:wght@700..900&display=swap" rel="stylesheet">
 <style>
@@ -47,11 +47,13 @@ button:disabled{opacity:.35;cursor:default}
 </div></section>
 
 <section class="scr" id="end" hidden><div>
-<h2>Nobody saw a thing</h2>
+<h2 id="eh">Nobody saw a thing</h2>
 <div class="stats"><div><b class="num" id="es">0</b><span>steps on nothing</span></div><div><b class="num">0</b><span>witnessed</span></div><div><b class="num" id="ef">0</b><span>falls</span></div></div>
-<p>So was the magic real? Here, yes. You did it. But it failed every time anyone looked, so no one in this world has a reason to believe you.</p>
-<p>That is the trouble with magic that vanishes under testing. It is possible, it can't be ruled out, and it looks exactly like magic that isn't there.</p>
-<div class="btns"><button class="p" id="again">Play again</button></div>
+<div id="e1"><p>So was the magic real? Here, yes. You did it. But it failed every time anyone looked, so no one in this world has a reason to believe you.</p>
+<p>That is the trouble with magic that vanishes under testing. It is possible, it can't be ruled out, and it looks exactly like magic that isn't there.</p></div>
+<div id="e2" hidden><p>You crossed the last of it in total darkness, with every eye closed. It was the plainest miracle of them all, and the one nobody will ever be able to check.</p>
+<p>You were there, though. That counts as evidence, but only for you. You can't hand it to anyone else. All you can do is tell them, and they would be right to ask for more.</p></div>
+<div class="btns"><button class="p" id="on">Continue to part two</button><button id="again">Play again</button></div>
 </div></section>
 
 <style>
@@ -109,23 +111,56 @@ const LEVELS=[
  {name:'Everyone', say:'All of them, now.', goal:[0,-74], finale:-49,
   stones:[[0,0,3,2.5],[-3,-26,2.4,1.5],[0,-59,1.3,13]],
   pillars:[[5.5,-13,.9,1.6,6,'z',9.5,.4,-1.4],[-5,-33,1.1,1,5],[4,-38,1.1,1,5],[-1.5,-42,1.1,1,5]],
-  eyes:[{p:[21,10,-13],a:[0,-13],r:10.5},{p:[-15,12,-60],a:[0,-36],r:2.6,track:3.3,from:-27.4},{p:[14,12,-58],a:[7,-37],b:[-7,-35],r:2.8,w:.75},{p:[0,20,-67],a:[0,-60.5],r:10.5}], shards:[[-7,-12],[7.5,-31],[-7.5,-40]]}
+  eyes:[{p:[21,10,-13],a:[0,-13],r:10.5},{p:[-15,12,-60],a:[0,-36],r:2.6,track:3.3,from:-27.4},{p:[14,12,-58],a:[7,-37],b:[-7,-35],r:2.8,w:.75},{p:[0,20,-67],a:[0,-60.5],r:10.5}], shards:[[-7,-12],[7.5,-31],[-7.5,-40]]},
+
+ /* Part two. Extra parts: stones may slide like pillars, a pillar axis 'o' orbits,
+    eye cyc [period, share of it awake, phase] sleeps, eye spin [radius, speed, phase] turns like a lighthouse. */
+ {name:'Light sleepers', say:'These sleep in turns. A stirring lid means it is about to wake.', goal:[0,-52],
+  stones:[[0,0,3,2.5],[-4,-9.5,1.4,1.4],[4,-17,1.4,1.4],[0,-25.5,2.2,1.4],[-5,-33.5,1.3,1.3],[3.5,-41.5,1.3,1.3]], pillars:[],
+  eyes:[{p:[0,17,-17],a:[0,-14],r:11.5,cyc:[5.4,.5,0]},{p:[0,17,-41],a:[0,-38],r:11.5,cyc:[4.8,.55,2]}], shards:[[7,-12],[-7,-40]]},
+ {name:'The ferry', say:'Stone is honest, even when it moves. Ride it.', goal:[0,-48],
+  stones:[[0,0,3,2.5],[0,-11,1.7,1.75,'z',6.8,.6,1.4],[0,-21.4,1.7,1.75,'x',6,.65,0],[6,-25.4,1.4,2],[6,-34.6,1.6,1.75,'z',5.5,.68,1.2],[0,-43.7,1.6,1.75,'x',6.2,.72,2]], pillars:[],
+  eyes:[{p:[0,20,-13],a:[0,-11],r:13},{p:[0,20,-37],a:[0,-34.5],r:13}], shards:[[-6,-19],[-6.5,-42]]},
+ {name:'Slow orbit', say:'The shade goes round. Go round with it.', goal:[0,-54],
+  stones:[[0,0,3,2.5],[-5,-12,1.2,1.2],[1,-26,2,1.3],[5,-39,1.2,1.2]],
+  pillars:[[3,-9,1.2,1.2,6,'o',4.2,.6,1],[3,-19,1.2,1.2,6,'o',4.2,-.6,2.6],[-3,-34,1.2,1.2,6,'o',4.2,-.66,0],[-3,-44,1.2,1.2,6,'o',4.2,.66,2]],
+  eyes:[{p:[21,10,-14],a:[0,-14],r:11},{p:[-21,10,-39],a:[0,-39],r:11.5},{p:[0,12,-66],a:[-6,-39],b:[6,-39],r:2.2,w:.8}], shards:[[-8,-20],[8,-34]]},
+ {name:'Second opinion', say:'Two of them hunt now. What hides you from one may not hide you from the other.', goal:[0,-56],
+  stones:[[0,0,3,2.5],[-6,-18,1.2,1.2],[6,-30,1.2,1.2],[-4,-43,1.2,1.2]],
+  pillars:[[-3,-8,1.1,1,5],[4,-13,1.1,1,5],[-1,-21,1.2,1,5.5,'x',2.5,.6,0],[6.5,-24,1.1,1,5],[-5.5,-30,1.2,1,5],[1,-35,1.2,1,5.5,'x',3,.6,2],[5,-43,1.1,1,5],[0,-49,1.2,1,5]],
+  eyes:[{p:[-13,13,-64],a:[-4,-18],r:3.6,track:4},{p:[13,13,-64],a:[4,-34],r:3.6,track:4.3,from:-15}], shards:[[8,-18],[-8,-36],[8,-49]]},
+ {name:'Lighthouse', say:'Two lamps, turning. Keep to the dark between the beams.', goal:[0,-62],
+  stones:[[0,0,3,2.5],[0,-31.5,1.7,1.2,'x',5,.6,0]],
+  pillars:[[5.5,-19,.9,.9,6],[-5.5,-12,.9,.9,6],[-5.5,-50,.9,.9,6],[5.5,-42,.9,.9,6]],
+  eyes:[{p:[0,16,-16],a:[6.5,-16],r:6.2,spin:[6.5,1.25,1.6]},{p:[0,20.5,-16],a:[6.5,-16],r:6.2,spin:[6.5,1.25,4.74]},
+        {p:[0,16,-46],a:[6.5,-46],r:6.4,spin:[6.5,-1.38,0]},{p:[0,20.5,-46],a:[6.5,-46],r:6.4,spin:[6.5,-1.38,3.14]}], shards:[[-7.5,-18],[7.5,-47]]},
+ {name:'The last witness', say:'Everything they know, all at once.', goal:[0,-106], dark:-76,
+  stones:[[0,0,3,2.5],[-3,-26,2.2,1.4],[0,-36.5,1.4,1.4,'x',5.5,.75,0],[3,-49,2,1.3],[0,-77.5,2.4,1.8]],
+  pillars:[[5.5,-13,.9,1.5,6,'z',9.5,.44,-1.4],[-4,-55,1.1,1,5],[3.5,-59,1.1,1,5,'x',2.5,.7,0],[-2,-65,1.2,1,5],[6,-67,1.1,1,5],[1.5,-71,1.1,1,5]],
+  eyes:[{p:[21,10,-13],a:[0,-13],r:10.5},{p:[0,18,-40],a:[0,-37.5],r:11,cyc:[4.6,.62,1]},{p:[-13,13,-86],a:[-3,-62],r:3.7,track:4.3,from:-50},{p:[13,13,-86],a:[7,-62],b:[-7,-62],r:3.2,w:1.1},{p:[0,14,-92],a:[-6,-69],b:[6,-69],r:3,w:1.3}], shards:[[-7,-12],[7,-38],[-8,-60]]}
 ];
+const PART=5; // the first ending comes after this level
 
 /* ================= Rules, shared by play and by picture ================= */
 let L=LEVELS[0], eyes=[], boxes=[], stones=[], shards=[], T=0;
 function setup(i){
   L=LEVELS[i]; T=0;
-  stones=[...L.stones,[L.goal[0],L.goal[1],3,2.5]];
+  stones=[...L.stones.map(q=>{const c=q.slice();c.dx=c.dz=0;c.x0=q[0];c.z0=q[1];return c}),Object.assign([L.goal[0],L.goal[1],3,2.5],{dx:0,dz:0})];
   boxes=L.pillars.map(p=>({x:p[0],z:p[1],hw:p[2],hd:p[3],h:p[4],ax:p[5],amp:p[6]||0,w:p[7]||0,ph:p[8]||0,cx:p[0],cz:p[1]}));
-  eyes=L.eyes.map(e=>{const d=hypot(e.p[0]-e.a[0],e.p[1],e.p[2]-e.a[1]);return {...e,ang:Math.atan(e.r/d),ax:e.a[0],az:e.a[1],open:1}});
+  eyes=L.eyes.map(e=>{const d=hypot(e.p[0]-e.a[0],e.p[1],e.p[2]-e.a[1]);return {...e,ang:Math.atan(e.r/d),ax:e.a[0],az:e.a[1],open:1,cy:1}});
   shards=L.shards.map(s=>({x:s[0],z:s[1],got:false}));
   place(0);
 }
 function place(t){
-  for(const b of boxes){const o=b.amp*sin(t*b.w+b.ph);b.cx=b.x+(b.ax==='x'?o:0);b.cz=b.z+(b.ax==='z'?o:0)}
+  for(const b of boxes){const o=b.amp*sin(t*b.w+b.ph);b.cx=b.x+(b.ax==='x'?o:b.ax==='o'?b.amp*cos(t*b.w+b.ph):0);b.cz=b.z+(b.ax==='z'||b.ax==='o'?o:0)}
+  for(const s of stones)if(s[4]){const o=s[5]*sin(t*s[6]+s[7]),x=s.x0+(s[4]==='x'?o:0),z=s.z0+(s[4]==='z'?o:0);s.dx=x-s[0];s.dz=z-s[1];s[0]=x;s[1]=z}
   for(const e of eyes)if(e.b){const k=.5-.5*cos(t*e.w);e.ax=mix(e.a[0],e.b[0],k);e.az=mix(e.a[1],e.b[1],k)}
+    else if(e.spin){const a=t*e.spin[1]+e.spin[2];e.ax=e.p[0]+cos(a)*e.spin[0];e.az=e.p[2]+sin(a)*e.spin[0]}
+  for(const e of eyes)if(e.cyc){const [p,f,h]=e.cyc,u=(t+h)%p,on=p*f; // awake, asleep, then stirring just before it wakes
+    e.cy=e.open=u<.3?.18+u/.3*.82:u<on-.3?1:u<on?(on-u)/.3:clamp((u-p+.9)/.25,0,1)*.18}
 }
+/* Moving stone carries whoever stands on it. */
+function carry(p){const s=stones.find(s=>s[4]&&abs(p.x-s[0]+s.dx)<s[2]+.12&&abs(p.z-s[1]+s.dz)<s[3]+.12);if(s){p.x+=s.dx;p.z+=s.dz}}
 /* A hunter follows only what it can see: in shade it keeps staring at the last place it saw you. */
 function chase(e,x,z,dt){if((e.from&&z>e.from)||hidden(e,x,z))return;const dx=x-e.ax,dz=z-e.az,d=hypot(dx,dz)||1,s=min(d,e.track*dt);e.ax+=dx/d*s;e.az+=dz/d*s}
 function hidden(e,x,z){
@@ -157,13 +192,13 @@ if(!R||!R.capabilities.isWebGL2){$('keys').textContent='This game needs WebGL 2,
 else {
 R.autoClear=false; R.setClearColor(0x000000,1);
 const V3=THREE.Vector3, V4=THREE.Vector4, scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(56,1,.3,190);
-const NB=8, NE=4, NR=14, arr=(n,C)=>Array.from({length:n},()=>new C());
+const NB=10, NE=5, NR=14, arr=(n,C)=>Array.from({length:n},()=>new C());
 const G={uE:{value:arr(NE,V4)},uA:{value:arr(NE,V4)},uC:{value:arr(NE,V4)},uBc:{value:arr(NB,V3)},uBh:{value:arr(NB,V3)},uNE:{value:0},uNB:{value:0},
   uT:{value:0},uP:{value:new V3()},uGlow:{value:1},uCam:{value:new V3()},uGoal:{value:new V3()},uRip:{value:arr(NR,V4)},uExp:{value:0},uEnd:{value:0}};
 const LIGHT=`
 #define NE ${NE}
 #define NB ${NB}
-uniform vec4 uE[NE],uA[NE]; uniform vec3 uBc[NB],uBh[NB]; uniform int uNE,uNB; uniform float uT,uGlow,uExp; uniform vec3 uP,uCam,uGoal;
+uniform vec4 uE[NE],uA[NE]; uniform vec3 uBc[NB],uBh[NB]; uniform int uNE,uNB; uniform float uT,uGlow,uExp,uEnd; uniform vec3 uP,uCam,uGoal;
 float shade(vec3 o,vec3 p){
   vec3 d=p-o; d+=vec3(lessThan(abs(d),vec3(1e-4)))*1e-4; vec3 v=1./d; float s=1.;
   for(int i=0;i<NB;i++){ if(i>=uNB)break; vec3 n=(o-uBc[i])*v,k=abs(v)*uBh[i],a=-n-k,b=-n+k;
@@ -214,7 +249,7 @@ void main(){
   float s=min(gaze(w),1.25), b=min(s,1.), fl=fbm(w.xz*.55+vec2(uT*.09,-uT*.13)), f2=fbm(w.xz*1.7-vec2(uT*.16,0.));
   vec3 c=RED*s*(.10+1.15*fl*fl*fl*1.5+.55*f2*f2*fl); c+=vec3(1.,.2,.12)*pow(b*(1.-b)*4.,3.)*.55;
   float d=distance(w.xz,uP.xz); vec2 g=abs(fract(w.xz)-.5); float dot_=smoothstep(.075,.03,length(g));
-  float dark=1.-smoothstep(.0,.35,b); c+=vec3(1.,.93,.9)*dot_*dark*(.045+uGlow*1.1*exp(-d*d*.16));
+  float dark=1.-smoothstep(.0,.35,b); c+=vec3(1.,.93,.9)*dot_*dark*(.045+uGlow*1.1*exp(-d*d*mix(.16,.010,uEnd)));
   float a=.12+.6*b;
   for(int i=0;i<${NR};i++){vec4 r=uRip[i];if(r.w<=0.)continue;float q=distance(w.xz,r.xy);
     float o=exp(-pow((q-r.z*2.3)*7.,2.))+.8*exp(-pow((q-r.z*1.2)*10.,2.))+exp(-q*q*16.)*1.3*(1.-min(1.,r.z*2.));
@@ -268,7 +303,7 @@ bx(.12,3.7,.12,-.95,1.85);bx(.12,3.7,.12,.95,1.85);bx(2.02,.12,.12,0,3.7);{const
 const shardM=Array.from({length:4},()=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.3),glow);m.scale.y=1.6;scene.add(m);return m});
 const MN=touch?500:1100, mg=new THREE.BufferGeometry(), mp=new Float32Array(MN*3).map(()=>random()); mg.setAttribute('position',new THREE.BufferAttribute(mp,3));
 const motes=new THREE.Points(mg,mat(LIGHT+`uniform float uPx;varying float a;void main(){vec3 b=vec3(26.,11.,40.),o=vec3(uP.x*.0,0.,uP.z-12.);vec3 p=position*b+vec3(sin(uT*.3+position.y*40.)*.6,-uT*.25*(position.x+.3),cos(uT*.23+position.x*50.)*.6);
- p=mod(p-o+b*.5,b)+o-b*.5;p.y=mod(p.y,11.)-.8;a=gaze(p);vec4 q=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=uPx*(.03+.05*position.z)/-q.z;}`,'varying float a;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4((vec3(1.6,.25,.15)*a+vec3(.05,.012,.01))*(1.-r*2.),1.);}',{t:1,add:1,u:{uPx:{value:900}}}));
+ p=mod(p-o+b*.5,b)+o-b*.5;p.y=mod(p.y,11.)-.8;a=gaze(p);vec4 q=viewMatrix*vec4(p,1.);gl_Position=projectionMatrix*q;gl_PointSize=uPx*(.03+.05*position.z)/-q.z;}`,'varying float a;uniform float uDawn;void main(){float r=length(gl_PointCoord-.5);if(r>.5)discard;gl_FragColor=vec4((vec3(1.6,.25,.15)*a+vec3(.05,.012,.01)+uDawn*vec3(.75,.68,.65))*(1.-r*2.),1.);}',{t:1,add:1,u:{uPx:{value:900},uDawn:G.uEnd}}));
 motes.frustumCulled=false;motes.renderOrder=4;scene.add(motes);
 const KN=260, kp=new Float32Array(KN*3).fill(-99), kc=new Float32Array(KN*4), kv=Array.from({length:KN},()=>[0,0,0,0]), kg=new THREE.BufferGeometry(); let ki=0;
 kg.setAttribute('position',new THREE.BufferAttribute(kp,3));kg.setAttribute('col',new THREE.BufferAttribute(kc,4));
@@ -334,10 +369,11 @@ const chime=()=>{const f=SCALE[(run*3+(run>>2))%SCALE.length];note(f*2,.05,1.1);
 function mute(){muted=!muted;if(master)master.gain.value=muted?0:.8;for(const i of ['mute1','mute2'])$(i).textContent=muted?'Sound off':'Sound on'}
 
 /* ================= Game ================= */
-let mode='menu', lvl=0, open=0, steps=0, falls=0, charges=1, safe=[0,0];
-try{open=clamp(+localStorage.getItem('unwitnessed-open')||0,0,LEVELS.length-1)}catch(e){}
+let mode='menu', lvl=0, open=0, steps=0, falls=0, charges=1, safe=null;
+try{ // players who had reached the old last level start part two unlocked
+  const n=localStorage.getItem('unwitnessed-open2'),o=+localStorage.getItem('unwitnessed-open')||0;open=clamp(n===null?(o>=PART?PART+1:o):+n||0,0,LEVELS.length-1)}catch(e){}
 const P={x:0,y:0,z:0,vx:0,vz:0,vy:0,face:PI,exp:0,stride:0,fall:0,air:false};
-let intro=0, win=0, shut=0, hurt=0, white=0, fade=0, shake=0, sayT=0, finaleSaid=false, rip=0, camP=new V3(0,12,16), look=new V3(0,0,-6), tmp=new V3();
+let intro=0, win=0, shut=0, hurt=0, white=0, fade=0, shake=0, sayT=0, finaleSaid=false, darkT=0, rip=0, camP=new V3(0,12,16), look=new V3(0,0,-6), tmp=new V3();
 const say=(s,t=4.5)=>{$('say').textContent=s;$('say').classList.add('on');sayT=t};
 const LINES=['Someone looked, and it stopped being true.','Gravity returns with a witness.','Observed, so ordinary.','It only works when nobody checks.','The law noticed.'];
 function ripple(x,z,w){G.uRip.value[rip].set(x,z,0,w);rip=(rip+1)%NR}
@@ -355,9 +391,9 @@ function build(){ // write the level's blocks into the instance buffers
   door.position.set(L.goal[0],.04,L.goal[1]-1.2);G.uGoal.value.set(L.goal[0],0,L.goal[1]-1.2);
 }
 function load(i,demo){
-  lvl=i;setup(i);build();Object.assign(P,{x:0,y:0,z:.6,vx:0,vz:0,vy:0,face:PI,exp:0,fall:0,stride:0});safe=[0,.6];
+  lvl=i;setup(i);build();Object.assign(P,{x:0,y:0,z:.6,vx:0,vz:0,vy:0,face:PI,exp:0,fall:0,stride:0});safe=[stones[0],0,.6];
   rib.forEach((r,j)=>{r.x=r.px=0;r.y=r.py=1;r.z=r.pz=.6+j*.1});G.uRip.value.forEach(r=>r.set(0,0,0,0));
-  intro=demo?0:calm?.01:3;win=0;white=0;shut=0;finaleSaid=false;fade=0;$('ln').textContent=L.name;pips();if(!demo)say(L.say,7);
+  intro=demo?0:calm?.01:3;win=0;white=0;shut=0;finaleSaid=false;darkT=0;G.uEnd.value=0;fade=0;$('ln').textContent=L.name;pips();if(!demo)say(L.say,7);
 }
 function go(i){audio();mode='play';$('menu').hidden=$('pause').hidden=$('end').hidden=true;$('hud').hidden=false;load(i);$('gl').focus({preventScroll:true})}
 function menu(){mode='menu';$('menu').hidden=false;$('pause').hidden=$('end').hidden=$('hud').hidden=true;load(3,true);
@@ -391,13 +427,13 @@ function play(dt){
   if(intro>0||win){ix=iz=0} if(intro>0)intro-=dt;
   if(P.fall){
     P.fall+=dt;P.vy-=17*dt;P.y+=P.vy*dt;P.x+=P.vx*dt*.4;P.z+=P.vz*dt*.4;
-    if(P.fall>1.25){P.fall=0;P.x=safe[0];P.z=safe[1];P.y=0;P.vx=P.vz=P.vy=P.exp=0;rib.forEach(r=>{r.x=r.px=P.x;r.y=r.py=1;r.z=r.pz=P.z});burst(P.x,.8,P.z,26,2.4);ripple(P.x,P.z,1);note(330,.07,.9);note(495,.05,1.1)}
+    if(P.fall>1.25){P.fall=0;P.x=safe[0][0]+safe[1];P.z=safe[0][1]+safe[2];P.y=0;P.vx=P.vz=P.vy=P.exp=0;rib.forEach(r=>{r.x=r.px=P.x;r.y=r.py=1;r.z=r.pz=P.z});burst(P.x,.8,P.z,26,2.4);ripple(P.x,P.z,1);note(330,.07,.9);note(495,.05,1.1)}
     return;
   }
-  const k=1-exp(-dt*11);P.vx+=(ix*SPEED-P.vx)*k;P.vz+=(iz*SPEED-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;solid(P);
+  carry(P); const k=1-exp(-dt*11);P.vx+=(ix*SPEED-P.vx)*k;P.vz+=(iz*SPEED-P.vz)*k;P.x+=P.vx*dt;P.z+=P.vz*dt;solid(P);
   const sp=hypot(P.vx,P.vz); if(sp>.4){let d=Math.atan2(P.vx,P.vz)-P.face;d=Math.atan2(sin(d),cos(d));P.face+=d*(1-exp(-dt*13))}
   const st=onStone(P.x,P.z);P.air=!st;P.stride+=sp*dt;
-  if(st){P.exp=max(0,P.exp-dt*5);safe=[clamp(P.x,st[0]-st[2]+.5,st[0]+st[2]-.5),clamp(P.z,st[1]-st[3]+.5,st[1]+st[3]-.5)];run=0;if(P.stride>1.05){P.stride=0;note(70+random()*12,.1,.09,'triangle')}}
+  if(st){P.exp=max(0,P.exp-dt*5);safe=[st,clamp(P.x-st[0],.5-st[2],st[2]-.5),clamp(P.z-st[1],.5-st[3],st[3]-.5)];run=0;if(P.stride>1.05){P.stride=0;note(70+random()*12,.1,.09,'triangle')}}
   else {
     if(P.stride>.82){P.stride=0;steps++;$('sc').textContent=steps.toLocaleString('en-US');ripple(P.x,P.z,1);chime();burst(P.x,.05,P.z,3,.8)}
     P.exp=clamp(P.exp+(watched(P.x,P.z)?dt/GRACE:-dt*2.6),0,1);
@@ -405,26 +441,32 @@ function play(dt){
   }
   for(const s of shards)if(!s.got&&hypot(s.x-P.x,s.z-P.z)<.95){s.got=true;charges=min(3,charges+1);pips();burst(s.x,.9,s.z,34,3.4);[523,784,1047].forEach((f,i)=>setTimeout(()=>note(f,.09,1),i*70));if(lvl===0)say(touch?'A blink. Tap Blink and every eye closes for two seconds.':'A blink. Press space and every eye closes for two seconds.',5)}
   if(L.finale&&P.z<L.finale&&!finaleSaid){finaleSaid=true;say('Everyone is watching now. So walk like anyone else.',6)}
+  if(L.dark&&P.z<L.dark&&!darkT){darkT=.001;say('One by one, they close. There is nobody left to see.',7);[392,329.6,261.6,196,130.8].forEach((f,i)=>setTimeout(()=>note(f,.12,2.4,'sine',f*.5),i*450))}
   if(!win&&abs(P.x-L.goal[0])<1&&P.z<L.goal[1]-.75){win=.001;burst(P.x,1,P.z,80,5);[261.6,329.6,392,523.3,659.3].forEach((f,i)=>setTimeout(()=>note(f,.13,3),i*85))}
 }
 function finish(){
-  if(lvl+1<LEVELS.length){open=max(open,lvl+1);try{localStorage.setItem('unwitnessed-open',open)}catch(e){}load(lvl+1);keep()}
-  else{mode='end';$('hud').hidden=true;$('end').hidden=false;$('es').textContent=steps.toLocaleString('en-US');$('ef').textContent=falls;load(2,true);$('again').focus()}
+  if(lvl+1<LEVELS.length){open=max(open,lvl+1);try{localStorage.setItem('unwitnessed-open2',open)}catch(e){}keep()}
+  if(lvl!==PART&&lvl+1<LEVELS.length){load(lvl+1);return}
+  const part=lvl===PART;mode='end';$('hud').hidden=true;$('end').hidden=false;$('end').scrollTop=0;$('es').textContent=steps.toLocaleString('en-US');$('ef').textContent=falls;
+  $('e1').hidden=$('on').hidden=!part;$('e2').hidden=part;$('eh').textContent=part?'Nobody saw a thing':'Nobody left to see';$('again').className=part?'':'p';
+  load(part?2:10,true);$(part?'on':'again').focus()
 }
+$('on').onclick=()=>go(PART+1);
 
 function world(dt,time){
   T+=dt; place(T);
   if(finaleSaid&&mode==='play')eyes.forEach((e,i)=>{ // the finale: every eye turns to her
     e.fx=mix(e.fx??e.ax,P.x,1-exp(-dt*2.5));e.fz=mix(e.fz??e.az,P.z,1-exp(-dt*2.5));e.ax=e.fx;e.az=e.fz});
   if(shut>0)shut-=dt; const op=shut>0?(shut>1.95?(shut-1.95)/.15:shut<.3?1-shut/.3:0):1;
+  if(darkT){darkT+=dt;G.uEnd.value=ease(clamp((darkT-1.5)/4,0,1))}
   eyes.forEach((e,i)=>{
-    e.open=op; if(e.track){ if(mode==='play'&&!P.fall&&op>.3&&intro<=0&&!finaleSaid)chase(e,P.x,P.z,dt); else if(mode!=='play')chase(e,sin(time*.5)*6,-20+cos(time*.37)*8,dt) }
+    e.open=op*e.cy*(darkT?1-clamp((darkT-i*.45)/.3,0,1):1); if(e.track){ if(mode==='play'&&!P.fall&&e.open>.3&&intro<=0&&!finaleSaid)chase(e,P.x,P.z,dt); else if(mode!=='play')chase(e,sin(time*.5)*6,-20+cos(time*.37)*8,dt) }
     const m=eyeM[i],b=calm?0:sin(time*.7+i*2)*.12; m.visible=true;m.position.set(e.p[0],e.p[1]+b,e.p[2]);m.lookAt(e.ax,0,e.az);
-    const nat=.94+.06*sin(time*1.7+i*4);m.material.uniforms.uOpen.value=op*nat;
-    tmp.set(e.ax-e.p[0],-e.p[1],e.az-e.p[2]).normalize();G.uE.value[i].set(e.p[0],e.p[1],e.p[2],op);G.uA.value[i].set(tmp.x,tmp.y,tmp.z,e.ang);
+    const nat=.94+.06*sin(time*1.7+i*4);m.material.uniforms.uOpen.value=e.open*nat;
+    tmp.set(e.ax-e.p[0],-e.p[1],e.az-e.p[2]).normalize();G.uE.value[i].set(e.p[0],e.p[1],e.p[2],e.open);G.uA.value[i].set(tmp.x,tmp.y,tmp.z,e.ang);
   });
   for(let i=eyes.length;i<NE;i++)eyeM[i].visible=false; G.uNE.value=eyes.length;G.uNB.value=boxes.length;
-  boxes.forEach((b,i)=>{G.uBc.value[i].set(b.cx,b.h/2-10,b.cz);G.uBh.value[i].set(b.hw,b.h/2+10,b.hd);iC.setXYZ(i,b.cx,b.h/2-10,b.cz)});iC.needsUpdate=true;
+  boxes.forEach((b,i)=>{G.uBc.value[i].set(b.cx,b.h/2-10,b.cz);G.uBh.value[i].set(b.hw,b.h/2+10,b.hd);iC.setXYZ(i,b.cx,b.h/2-10,b.cz)});stones.forEach((s,i)=>iC.setXYZ(boxes.length+i,s[0],-19.96,s[1]));iC.needsUpdate=true;
   shardM.forEach((m,i)=>{const s=shards[i];m.visible=!!s&&!s.got;if(s){m.position.set(s.x,.95+sin(time*2+i)*.12,s.z);m.rotation.y=time*1.6+i}});
   G.uRip.value.forEach(r=>{if(r.w>0){r.z+=dt;if(r.z>2.2)r.w=0}});
   for(let i=0;i<KN;i++){const v=kv[i];if(v[3]<=0)continue;v[3]-=dt;v[1]-=3.5*dt;for(let j=0;j<3;j++)kp[i*3+j]+=v[j]*dt;kc[i*4+3]=max(0,v[3]);if(v[3]<=0)kp[i*3+1]=-99}
@@ -468,7 +510,7 @@ function tick(dt){
 $('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();pause(true);$('say').textContent='The graphics card reset. Reload the page to continue.'});
 addEventListener('resize',size);
 const hot=window.claude?.hot, keep=()=>hot?.snapshot?.(()=>({open,steps,falls}));
-function start(d){if(d&&d.open!==undefined)open=clamp(d.open,0,LEVELS.length-1);size();menu();requestAnimationFrame(t=>{last=t;frame(t)})}
+function start(d){if(d&&d.open!==undefined)open=clamp(max(open,d.open),0,LEVELS.length-1);size();menu();requestAnimationFrame(t=>{last=t;frame(t)})}
 /*TEST*/
 hot?.ready?hot.ready(start):start(hot?.data);
 }
